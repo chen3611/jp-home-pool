@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate clean JP residential pool yaml for proxy-provider hosting.
 Runs in GitHub Actions hourly. Only public VPN Gate nodes, no credentials."""
-import json, os, re, subprocess, sys, urllib.request, time
+import json, os, re, socket, subprocess, sys, urllib.request, time
+from concurrent.futures import ThreadPoolExecutor
 import yaml
 MIRROR="https://cdn.jsdelivr.net/gh/GeorgeXie2333/vpngate-list-mirror@latest/data/vpngate.csv"
 BAD_EXIT=("laud",)
@@ -51,5 +52,17 @@ for b in blocks:
 home.sort(key=lambda b:re.search(r'- name: "([^"]+)"',b).group(1))
 if len(home)!=len(keep): print("assemble mismatch",len(home),len(keep)); sys.exit(1)
 d=yaml.safe_load("proxies:\n"+"\n".join(home))
-yaml.safe_dump(d,open("jp-home-pool.yaml","w"),allow_unicode=True,sort_keys=False)
-print(json.dumps({"ok":True,"nodes":len(home)}))
+def alive(p):
+    try:
+        with socket.create_connection((p["server"],int(p["port"])),timeout=4): return True
+    except Exception: return False
+new_nodes=d["proxies"]
+prev=[]
+try: prev=yaml.safe_load(open("jp-home-pool.yaml"))["proxies"]
+except Exception: pass
+alln=prev+[p for p in new_nodes if p["server"] not in {q["server"] for q in prev}]
+with ThreadPoolExecutor(40) as ex: flags=list(ex.map(alive,alln))
+kept=[p for p,f in zip(alln,flags) if f][:30]
+if len(kept)<3: kept=new_nodes[:30]
+yaml.safe_dump({"proxies":kept},open("jp-home-pool.yaml","w"),allow_unicode=True,sort_keys=False)
+print(json.dumps({"ok":True,"nodes":len(kept),"kept_prev":sum(1 for p in kept if p in prev)}))
