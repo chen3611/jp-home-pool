@@ -15,7 +15,7 @@ if r.returncode!=0:
     print(r.stderr[-1000:]); sys.exit(1)
 report=json.loads(r.stderr.strip().splitlines()[-1])
 res=[x for x in report if x.get("ip_check") and not x["ip_check"]["hosting"] and not any(b in x["name"] for b in BAD_EXIT)]
-keep=sorted(res,key=lambda x:x["ip_check"]["proxy"])[:30]
+keep=[x for x in res if not x["ip_check"]["proxy"]]
 if len(keep)<3:
     print("too few clean",len(keep)); sys.exit(1)
 body=json.dumps([{"query":x["ip"],"fields":"query,city,isp,proxy,hosting,mobile"} for x in keep]).encode()
