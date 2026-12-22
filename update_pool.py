@@ -9,12 +9,12 @@ urllib.request.urlretrieve(MIRROR,"vpngate-mirror.csv")
 rows=[l for l in open("vpngate-mirror.csv",encoding="utf-8",errors="ignore") if not l.startswith("public-vpn-")]
 open("vpngate-nopub.csv","w").writelines(rows)
 env=dict(os.environ,VPNGATE_IP_CHECK_BUDGET="100")
-r=subprocess.run(["python3","vpngate-auto-sub/scripts/build_clash.py","--country","JP","--top-n","40","--tcp-only","--csv","vpngate-nopub.csv","--out","vpngate-jp-wide.yaml"],capture_output=True,text=True,env=env)
+r=subprocess.run(["python3","vpngate-auto-sub/scripts/build_clash.py","--country","JP","--top-n","80","--tcp-only","--csv","vpngate-nopub.csv","--out","vpngate-jp-wide.yaml"],capture_output=True,text=True,env=env)
 if r.returncode!=0:
     print(r.stderr[-1000:]); sys.exit(1)
 report=json.loads(r.stderr.strip().splitlines()[-1])
 res=[x for x in report if x.get("ip_check") and not x["ip_check"]["hosting"] and not any(b in x["name"] for b in BAD_EXIT)]
-keep=[x for x in res if not x["ip_check"]["proxy"]]
+keep=sorted(res,key=lambda x:x["ip_check"]["proxy"])[:30]
 if len(keep)<3:
     print("too few clean",len(keep)); sys.exit(1)
 body=json.dumps([{"query":x["ip"],"fields":"query,city,isp,proxy,hosting,mobile"} for x in keep]).encode()
