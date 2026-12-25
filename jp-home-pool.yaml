@@ -1679,10 +1679,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-08-93-KDDI-Suita
+- name: JP-09-93-KDDI-ita
   type: openvpn
-  server: 113.153.66.199
-  port: 1267
+  server: 222.7.241.122
+  port: 1264
   proto: tcp
   udp: false
   username: vpn
@@ -1847,10 +1847,10 @@ proxies:
 
     '
   dialer-proxy: 前置
-- name: JP-09-93-KDDI-ita
+- name: JP-07-93-KDDI-Ichibanch
   type: openvpn
-  server: 222.7.241.122
-  port: 1264
+  server: 118.159.108.111
+  port: 1281
   proto: tcp
   udp: false
   username: vpn
